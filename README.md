@@ -1,19 +1,35 @@
 # Heat Loss Card
 
-A Home Assistant Lovelace card that estimates a building's heat loss from real heat pump data. It plots each day's mean heat output against the inside–outside temperature difference, fits a straight line, and extrapolates it to your design temperature to give the heat output needed on the coldest design day.
+A Home Assistant Lovelace card that estimates your home's heat loss from what your heat pump actually delivered. Each day becomes one point: the average space heating output against the difference between inside and outside temperature. A straight line through those points, extended to your design temperature, gives the heat output the house needs on the coldest day you design for.
 
-Data comes from Home Assistant's long-term statistics, so it needs no InfluxDB and keeps its full history after the recorder purges raw states.
+Because it uses measured output rather than a room-by-room calculation, it reflects how the house really behaves, including ventilation and solar or internal gains.
 
 ![Heat Loss Card](https://raw.githubusercontent.com/matban666/heat-loss-card/main/screenshots/heat-loss-card.png)
 
-## Requirements
+## What it needs
 
-The **Heat Pump Monitor** integration (`heat_pump_monitor`) must be installed and configured. Each night it calculates the daily values this card reads:
+The card reads one value per day from Home Assistant's long-term statistics:
 
-- mean inside and outside temperature
-- CH (space heating) heat output and SCOP
+| Daily value | Unit | Statistic ID |
+|---|---|---|
+| Mean inside temperature | °C | `heat_pump_monitor:daily_mean_inside_temp_<entry_id>` |
+| Mean outside temperature | °C | `heat_pump_monitor:daily_mean_outside_temp_<entry_id>` |
+| Space heating (CH) heat output | kWh | `heat_pump_monitor:daily_ch_energy_out_<entry_id>` |
+| Space heating SCOP (shown in tooltips) | ratio | `heat_pump_monitor:daily_ch_scop_<entry_id>` |
 
-The card finds the integration's config entry automatically.
+Long-term statistics are never purged by the recorder, so the card can show years of history.
+
+### Heat Pump Monitor
+
+These daily values come from the **[Heat Pump Monitor](https://github.com/matban666/heat-pump-monitor)** integration, which needs to be installed first. You give it:
+
+- inside and outside temperature sensors
+- instantaneous electrical input power and heat output power sensors (W or kW)
+- a sensor showing whether the heat pump is heating the house (CH) or the hot water (DHW), so it can keep hot-water energy out of the space heating figures
+
+Each night it works out the previous day's averages and totals and stores them as the statistics above. The card finds the integration automatically.
+
+Heat Pump Monitor can also backfill past days when you set it up. By default it uses the recorder's history, which only goes back as far as your recorder keeps (10 days unless you've changed it). If you also log your sensors to InfluxDB, it can backfill from there instead, so the card has a full history from the start.
 
 ## Installation
 
@@ -62,7 +78,7 @@ color_periods:
 
 The card's **From** / **To** date pickers change the plotted window on the fly; they reset to the configured dates when the page reloads.
 
-Days are dropped when the inside temperature isn't above the outside temperature or the heat output is zero.
+Days are left out when the inside temperature isn't above the outside temperature or the heat output is zero.
 
 ## How the numbers are calculated
 
