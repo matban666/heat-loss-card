@@ -54,7 +54,7 @@ color_periods:
 | `design_temperature` | `-3.2` | Outside design temperature (°C) to extrapolate to |
 | `setpoint` | `21` | Indoor setpoint (°C); design temperature difference = `setpoint − design_temperature` |
 | `confidence_percentage` | `90` | Width of the band around the fit, as the central N% of residuals (50–99). Also adjustable live with the card's slider |
-| `width` / `height` | `700` / `400` | Chart size in pixels |
+| `width` / `height` | `700` / `400` | Chart aspect ratio. The chart fills the card's width and keeps this ratio (minimum height 260px); text stays a fixed size |
 | `color_periods` | none | Colour points by period. Each has `name`, `endDate` (`YYYY-MM-DD` or `now`), `startColor`, `endColor` |
 | `entry_id` | auto | Heat Pump Monitor config entry to read, if you have more than one |
 

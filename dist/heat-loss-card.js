@@ -286,6 +286,8 @@ class HeatLossCard extends HTMLElement {
     const baseSvgFontSize = 12;
     const axisLabelFontSize = 13;
     const baseCircleRadius = 4;
+    // Daily points shrink on narrow plots so phone-width charts aren't a solid mass: 4px wide, 2px on a phone
+    const pointRadius = Math.max(2, Math.min(baseCircleRadius, chartWidth / 130));
     const baseStrokeWidth = 1.5;
     const gridLineStrokeWidth = 0.75;
 
@@ -475,7 +477,7 @@ class HeatLossCard extends HTMLElement {
       const isLatest = i === data.length - 1;
 
       return `
-        <circle cx="${cx}" cy="${cy}" r="${baseCircleRadius}" fill="${color}"
+        <circle cx="${cx}" cy="${cy}" r="${pointRadius}" fill="${color}"
                 data-index="${i}"
                 data-date="${dateFormatted}"
                 data-temp-delta="${point.temp_delta.toFixed(1)}"
@@ -512,7 +514,7 @@ class HeatLossCard extends HTMLElement {
         .chart-container { position: relative; width: 100%; }
         svg { display: block; max-width: 100%; }
         .data-point {
-          --data-point-r: ${baseCircleRadius}px;
+          --data-point-r: ${pointRadius}px;
           --data-point-stroke-width: ${baseStrokeWidth}px;
           r: var(--data-point-r);
           stroke-width: var(--data-point-stroke-width);
