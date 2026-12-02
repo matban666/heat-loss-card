@@ -9,8 +9,7 @@ Data comes from Home Assistant's long-term statistics, so it needs no InfluxDB a
 The **Heat Pump Monitor** integration (`heat_pump_monitor`) must be installed and configured. Each night it calculates the daily values this card reads:
 
 - mean inside and outside temperature
-- CH and combined (CH + DHW) heat output
-- CH and combined SCOP
+- CH (space heating) heat output and SCOP
 
 The card finds the integration's config entry automatically.
 
@@ -33,8 +32,6 @@ The card finds the integration's config entry automatically.
 ```yaml
 type: custom:heat-loss-card
 title: Heat Loss
-days: 400
-heat_type: ch
 design_temperature: -3.2
 setpoint: 22
 confidence_percentage: 90
@@ -52,8 +49,8 @@ color_periods:
 | Option | Default | Description |
 |---|---|---|
 | `title` | `Heat Loss Characteristic Curve (Historical)` | Card title |
-| `days` | `365` | Days of history to plot. Also adjustable live with the card's slider |
-| `heat_type` | `combined` | `ch`: space heating output only. `combined`: CH + DHW output |
+| `start_date` | earliest data | First day plotted (`YYYY-MM-DD`) |
+| `end_date` | today | Last day plotted (`YYYY-MM-DD`). Leave unset so the card keeps rolling forward |
 | `design_temperature` | `-3.2` | Outside design temperature (°C) to extrapolate to |
 | `setpoint` | `21` | Indoor setpoint (°C); design temperature difference = `setpoint − design_temperature` |
 | `confidence_percentage` | `90` | Width of the band around the fit, as the central N% of residuals (50–99). Also adjustable live with the card's slider |
@@ -61,13 +58,15 @@ color_periods:
 | `color_periods` | none | Colour points by period. Each has `name`, `endDate` (`YYYY-MM-DD` or `now`), `startColor`, `endColor` |
 | `entry_id` | auto | Heat Pump Monitor config entry to read, if you have more than one |
 
+The card's **From** / **To** date pickers change the plotted window on the fly; they reset to the configured dates when the page reloads.
+
 Days are dropped when the inside temperature isn't above the outside temperature or the heat output is zero.
 
 ## How the numbers are calculated
 
-- **Average heat output** per day: the day's heat output (kWh) ÷ 24.
+- **Average heat output** per day: the day's CH heat output (kWh) ÷ 24.
 - **Fit**: least-squares straight line of average heat output against temperature difference, across all plotted days. Colour periods only colour the points.
 - **Band**: the fit shifted by the lower and upper percentiles of the residuals, so it holds the central `confidence_percentage`% of days.
 - **Estimated heat loss**: the band's upper edge at the design temperature difference. *Expected* is the fit itself; *Range* is the band.
 
-`ch` is the better choice for sizing: DHW heat isn't lost through the building fabric, and on mild days it dominates the combined output.
+Only space heating (CH) output is used. DHW heat mostly leaves down the drain rather than through the building fabric, and on mild days it would dominate the output and widen the band without saying anything about the house.
